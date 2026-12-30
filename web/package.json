@@ -1,6 +1,6 @@
 {
   "name": "ddnsupd-web",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
@@ -26,6 +26,6 @@
     "svelte-check": "^4.7.6",
     "tailwindcss": "^4.3.3",
     "typescript": "^6.0.3",
-    "vite": "^8.3.2"
+    "vite": "^8.4.6"
   }
 }

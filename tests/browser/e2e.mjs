@@ -45,7 +45,70 @@ try {
   await page.waitForTimeout(350);
   await page.screenshot({ path: '../../.local/screenshots/dashboard.png', fullPage: true });
 
+  await page.getByRole('link', { name: 'DynDNS2 API', exact: true }).click();
+  await page.getByRole('heading', { name: 'DynDNS2 API', exact: true }).waitFor();
+  assert.equal(new URL(page.url()).searchParams.get('view'), 'dyndns');
+  const routerSection = page.locator('section').filter({ has: page.getByRole('heading', { name: 'DynDNS2 / UniFi', exact: true }) });
+  await routerSection.waitFor();
+  assert.match(await page.title(), /^DNSupd/);
+  const serviceSection = page.getByTestId('dyndns-service-settings');
+  await serviceSection.locator('[name=public_url]').fill('dnsupd.example.org:8443');
+  await serviceSection.getByRole('button', { name: 'Speichern', exact: true }).click();
+  await serviceSection.getByRole('status').waitFor();
+  assert.equal(await serviceSection.locator('[name=public_url]').inputValue(), 'https://dnsupd.example.org:8443');
+  assert.equal(await routerSection.getByLabel('Server (UniFi-Dienst: dyndns)', { exact: true }).inputValue(), 'dnsupd.example.org:8443');
+  await page.reload();
+  await serviceSection.locator('[name=public_url]').waitFor();
+  await page.waitForFunction(() => document.querySelector('[name=public_url]')?.value === 'https://dnsupd.example.org:8443');
+  assert.equal(await routerSection.getByLabel('Server (UniFi-Dienst: dyndns)', { exact: true }).inputValue(), 'dnsupd.example.org:8443');
+
+  const routerName = `Browser UniFi ${suffix}`;
+  await routerSection.locator('[name=name]').fill(routerName);
+  const routerProviderLabel = (await routerSection.locator('[name=provider_id] option').allTextContents()).find(label => label.startsWith('UniFi QA '));
+  assert(routerProviderLabel, 'isolated non-blocked router provider exists');
+  await routerSection.locator('[name=provider_id]').selectOption({ label: routerProviderLabel });
+  await routerSection.locator('[name=zone_name]').fill('example.org');
+  await routerSection.locator('[name=zone_remote_id]').fill('testzone');
+  await routerSection.locator('[name=record_name]').fill(`unifi-${suffix}`);
+  await routerSection.getByRole('button', { name: 'Router-Zugang anlegen', exact: true }).click();
+  const routerSecret = routerSection.getByRole('status');
+  await routerSecret.waitFor();
+  const routerUsername = await routerSecret.locator('input').nth(0).inputValue();
+  const routerPassword = await routerSecret.locator('input').nth(1).inputValue();
+  assert.equal(routerPassword.length, 64);
+  assert.match(await routerSection.locator('input[readonly]').last().inputValue(), /\/nic\/update\?hostname=%h&myip=%i$/);
+  const routerHeaders = { Authorization: `Basic ${Buffer.from(`${routerUsername}:${routerPassword}`).toString('base64')}` };
+  const routerUrl = `${fixture.url}/nic/update?hostname=unifi-${suffix}.example.org&myip=8.8.8.8`;
+  const routerUpdate = await context.request.get(routerUrl, { headers: routerHeaders });
+  assert.equal(await routerUpdate.text(), 'good 8.8.8.8');
+  const routerRow = routerSection.locator('.provider-row').filter({ hasText: routerName });
+  await routerRow.getByRole('button', { name: 'Zugang widerrufen', exact: true }).click();
+  await page.locator('dialog[open]').getByRole('button', { name: 'Abbrechen', exact: true }).click();
+  await routerRow.getByRole('button', { name: 'Zugang widerrufen', exact: true }).click();
+  await page.locator('dialog[open]').getByRole('button', { name: 'Zugang widerrufen', exact: true }).click();
+  await routerRow.getByRole('button', { name: 'Widerrufen', exact: true }).waitFor();
+  assert.equal((await context.request.get(routerUrl, { headers: routerHeaders })).status(), 401);
+  assert.equal(await routerSecret.count(), 0, 'one-time router secret clears after revocation');
+  await routerRow.getByRole('button', { name: 'Zugang bearbeiten', exact: true }).click();
+  assert.equal(await routerSection.locator('[name=record_name]').inputValue(), `unifi-${suffix}`);
+  await routerSection.locator('[name=name]').fill(routerName + ' edited');
+  await routerSection.getByRole('button', { name: 'Speichern', exact: true }).click();
+  const editedRouterRow = routerSection.locator('.provider-row').filter({ hasText: routerName + ' edited' });
+  await editedRouterRow.getByRole('button', { name: 'Token ersetzen', exact: true }).click();
+  await page.locator('dialog[open]').getByRole('button', { name: 'Token ersetzen', exact: true }).click();
+  await routerSecret.waitFor();
+  const replacedPassword = await routerSecret.locator('input').nth(1).inputValue();
+  assert.notEqual(replacedPassword, routerPassword);
+  assert.equal((await context.request.get(routerUrl, { headers: routerHeaders })).status(), 401);
+  const replacementHeaders = { Authorization: `Basic ${Buffer.from(`${routerUsername}:${replacedPassword}`).toString('base64')}` };
+  assert.equal(await (await context.request.get(routerUrl, { headers: replacementHeaders })).text(), 'nochg 8.8.8.8');
+  await editedRouterRow.getByRole('button', { name: 'Zugang löschen', exact: true }).click();
+  await page.locator('dialog[open]').getByRole('button', { name: 'Zugang löschen', exact: true }).click();
+  await editedRouterRow.waitFor({ state: 'detached' });
+  assert.equal((await context.request.get(routerUrl, { headers: replacementHeaders })).status(), 401);
   await page.goto(fixture.url + '/?view=administration');
+  await page.getByRole('heading', { name: 'Datensicherung', exact: true }).waitFor();
+  assert.equal(await page.getByRole('heading', { name: 'DynDNS2 / UniFi', exact: true }).count(), 0);
   const backupSection = page.locator('section').filter({
     has: page.getByRole('heading', { name: 'Datensicherung', exact: true })
   });
@@ -139,7 +202,7 @@ try {
     await page.setViewportSize({ width, height: 900 });
     for (const dark of [false, true]) {
       await page.evaluate(dark => { document.documentElement.classList.toggle('dark', dark); localStorage.setItem('ddnsupd-theme', dark ? 'dark' : 'light'); }, dark);
-      for (const view of ['dashboard', 'records', 'providers', 'history', 'administration']) {
+      for (const view of ['dashboard', 'records', 'providers', 'dyndns', 'history', 'administration']) {
         await page.goto(fixture.url + '/?view=' + view);
         await page.locator('.sidebar').waitFor();
         await page.waitForTimeout(280);
@@ -176,7 +239,7 @@ try {
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await page.locator('input[name=username]').waitFor();
   assert.deepEqual(errors, [], 'no browser runtime or CSP errors');
-  console.log('PASS browser discovery / paused binding / paginated config preview / explicit confirmation; create / edit / enqueue / locale / logout; 30 responsive theme views; reduced motion / dialog keyboard; no runtime/CSP errors');
+  console.log('PASS browser discovery / paused binding / paginated config preview / explicit confirmation; create / edit / enqueue / locale / logout; 36 responsive theme views; reduced motion / dialog keyboard; no runtime/CSP errors');
 } finally {
   await browser.close();
   proxy?.close();

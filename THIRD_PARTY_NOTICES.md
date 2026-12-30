@@ -1,6 +1,6 @@
 # Third-party sources
 
-DDNSupd is licensed under AGPL-3.0-only, selected by the user on 2026-11-03.
+DNSupd is licensed under AGPL-3.0-only, selected by the user on 2026-11-03.
 
 TalkOps is the architecture and design reference, licensed AGPL-3.0-only.
 Its code and assets have not been copied into the initial analysis documents.

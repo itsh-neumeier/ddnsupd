@@ -15,11 +15,14 @@ use uuid::Uuid;
 mod backup;
 pub(crate) use backup::start_schedule;
 mod management;
+mod proxy;
+pub(crate) use proxy::external as compatibility_router;
 
 const ADMIN: &str = "00000000-0000-0000-0000-000000000001";
 const SCOPE: &str = "($2 OR r.owner_id=$1 OR EXISTS(SELECT 1 FROM record_permissions rp WHERE rp.record_id=r.id AND rp.user_id=$1) OR EXISTS(SELECT 1 FROM provider_permissions pp WHERE pp.provider_id=z.provider_id AND pp.user_id=$1))";
 const RECORD_SELECT: &str = "SELECT r.*,z.provider_id,z.remote_id AS zone_remote_id,z.name AS zone_name,p.name AS provider_name,p.kind AS provider_kind,p.suspended AS provider_suspended FROM dns_records r JOIN dns_zones z ON z.id=r.zone_id JOIN providers p ON p.id=z.provider_id";
 
+#[derive(Debug)]
 pub struct ApiError(StatusCode, &'static str);
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
@@ -54,6 +57,7 @@ fn internal() -> ApiError {
 pub fn router() -> Router<Arc<State>> {
     Router::new()
         .merge(management::router())
+        .merge(proxy::management())
         .route("/setup", get(setup_status).post(setup))
         .route("/auth/login", post(login))
         .route("/auth/me", get(me))

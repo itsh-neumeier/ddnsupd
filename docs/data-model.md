@@ -9,6 +9,8 @@ planned tables and constraints. Planned entities are not runtime guarantees.
 | users | Unique normalized username, Argon2id hash, active flag, role reference; protect last admin |
 | roles / permissions / role_permissions | Built-in and custom roles; immutable administrator; catalog keys enforced on server |
 | user_sessions | Hashed random token, user, CSRF token, expiry; revoke on password/reset/restore |
+| dyndns_service_settings | Singleton public HTTPS origin for generated gateway instructions; saved in encrypted backup |
+| api_clients | Implemented: hashed DynDNS2 login, exact provider/zone/name, expiry, revocation and latest check; restore disables access |
 | api_tokens | Planned: hashed token, explicit scopes, expiry, rotation/revocation |
 | providers | Type, display name, enabled state, failure classification, credential version |
 | provider_credentials | Authenticated encrypted value, nonce, key ID, provider-bound associated data |

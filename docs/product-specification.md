@@ -1,17 +1,17 @@
-# DDNSupd – Master Development Prompt
+# DNSupd – Master Development Prompt
 - **Version:** 1.0 – Initial Architecture & Product Specification
-- **Produkt:** DDNSupd
+- **Produkt:** DNSupd
 - **Beschreibung:** Self-hosted Dynamic DNS Management Platform
 - **Referenzprojekt UI/Architektur:** https://github.com/itsh-neumeier/talkops
 - **Referenzprojekt DDNS Engine:** https://github.com/qdm12/ddns-updater/tree/master
-- **Vorgeschlagener Repositoryname:** `itsh-neumeier/DDNSupd`
+- **Vorgeschlagener Repositoryname:** `itsh-neumeier/DNSupd`
 **Status:** Konzept / Interviewphase
 
 ---
 
 ## 1. Deine Rolle
 
-Du arbeitest als autonomer Senior Software Architect, Full-Stack Developer, DevOps Engineer und QA Engineer an der Entwicklung von DDNSupd.
+Du arbeitest als autonomer Senior Software Architect, Full-Stack Developer, DevOps Engineer und QA Engineer an der Entwicklung von DNSupd.
 
 Deine Aufgabe ist die Entwicklung einer modernen, sicheren, vollständig containerisierten Dynamic-DNS-Management-Plattform mit webbasiertem Administrationsportal.
 
@@ -25,7 +25,7 @@ Arbeite inkrementell, testgetrieben und mit nachvollziehbaren Entwicklungsschrit
 
 ## 2. Produktvision
 
-DDNSupd ist eine zentrale Verwaltungsoberfläche für Dynamic DNS.
+DNSupd ist eine zentrale Verwaltungsoberfläche für Dynamic DNS.
 
 Die Software soll DNS-Einträge verschiedener Anbieter automatisch überwachen und bei Änderungen öffentlicher IPv4- oder IPv6-Adressen aktualisieren.
 
@@ -76,7 +76,7 @@ Lies insbesondere:
 
 ### 3.1 Designsystem
 
-DDNSupd soll visuell zur TalkOps-Produktfamilie gehören.
+DNSupd soll visuell zur TalkOps-Produktfamilie gehören.
 
 Anforderungen:
 
@@ -99,7 +99,7 @@ Die konkrete UI orientiert sich an den aktuellen TalkOps-Designrichtlinien.
 
 Keine unnötigen alternativen UI-Frameworks einführen.
 
-Das Design wird eigenständig für DDNSupd implementiert. Bei direkter Codeübernahme sind die jeweiligen Open-Source-Lizenzbedingungen zu berücksichtigen.
+Das Design wird eigenständig für DNSupd implementiert. Bei direkter Codeübernahme sind die jeweiligen Open-Source-Lizenzbedingungen zu berücksichtigen.
 
 ### 3.2 Technologie
 
@@ -575,7 +575,7 @@ Zusätzliche Anforderungen:
 - Rate Limiting.
 - Webhooks für Ereignisse.
 
-Optional sollen Router, NAS oder externe Dienste ihre aktuelle öffentliche IP an DDNSupd übermitteln können.
+Optional sollen Router, NAS oder externe Dienste ihre aktuelle öffentliche IP an DNSupd übermitteln können.
 
 Dies muss über eine authentifizierte, auf einzelne Ressourcen beschränkte Schnittstelle erfolgen.
 
@@ -583,7 +583,7 @@ Dies muss über eine authentifizierte, auf einzelne Ressourcen beschränkte Schn
 
 ## 11. Docker-Architektur
 
-DDNSupd wird vollständig über Docker Compose betrieben.
+DNSupd wird vollständig über Docker Compose betrieben.
 
 Bevorzugte Services:
 
@@ -678,7 +678,7 @@ Backups dürfen ohne die zur Entschlüsselung benötigten Schlüssel nicht als v
 
 ## 13. Sicherheitsarchitektur
 
-DDNSupd verarbeitet Zugangsdaten, mit denen produktive DNS-Zonen verändert werden können.
+DNSupd verarbeitet Zugangsdaten, mit denen produktive DNS-Zonen verändert werden können.
 
 Sicherheit besitzt daher hohe Priorität.
 
@@ -773,7 +773,7 @@ Orientiere dich an der Entwicklungsorganisation von TalkOps.
 Vorgeschlagene Struktur:
 
 ```text
-DDNSupd/
+DNSupd/
 ├── .github/
 │   └── workflows/
 ├── crates/
@@ -959,7 +959,7 @@ Veröffentliche freigegebene Containerimages versioniert über GHCR.
 
 ## 18. Autonome Entwicklungsweise
 
-Entwickle DDNSupd möglichst eigenständig bis zu einem vollständig testbaren MVP.
+Entwickle DNSupd möglichst eigenständig bis zu einem vollständig testbaren MVP.
 
 Für gewöhnliche Implementierungsentscheidungen ist keine Rückfrage erforderlich.
 
@@ -1014,7 +1014,7 @@ Beginne mit Phase 0.
 
 1. Analysiere beide Referenz-Repositories.
 2. Vergleiche deren Architektur und Funktionsumfang.
-3. Erstelle einen Architekturvorschlag für DDNSupd.
+3. Erstelle einen Architekturvorschlag für DNSupd.
 4. Lege offene Produktentscheidungen dar.
 5. Erstelle die Provider-Paritätsmatrix.
 6. Definiere eine vollständige Roadmap.

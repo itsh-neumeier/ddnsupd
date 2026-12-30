@@ -22,6 +22,31 @@ func handler(serviceToken string, client *http.Client) http.Handler {
 		_, _ = w.Write(registryJSON)
 	})
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(200) })
+	mux.HandleFunc("POST /v1/proxy", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), []byte("Bearer "+serviceToken)) != 1 {
+			w.WriteHeader(401)
+			return
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, 16384)
+		decoder := json.NewDecoder(r.Body)
+		decoder.DisallowUnknownFields()
+		var in ProxyRequest
+		if decoder.Decode(&in) != nil || decoder.Decode(&struct{}{}) != io.EOF {
+			w.WriteHeader(400)
+			_ = json.NewEncoder(w).Encode(EngineError{Code: "invalid_input"})
+			return
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), 35*time.Second)
+		defer cancel()
+		result, err := proxyUpdate(ctx, client, in)
+		if err != nil {
+			w.WriteHeader(422)
+			_ = json.NewEncoder(w).Encode(errorCode(err))
+			return
+		}
+		_ = json.NewEncoder(w).Encode(result)
+	})
 	mux.HandleFunc("POST /v1/discover", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		if subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), []byte("Bearer "+serviceToken)) != 1 {

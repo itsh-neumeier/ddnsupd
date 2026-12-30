@@ -32,6 +32,8 @@ const TABLES: &[&str] = &[
     "dns_zones",
     "dns_records",
     "record_permissions",
+    "api_clients",
+    "dyndns_service_settings",
     "update_history",
     "audit_logs",
 ];
@@ -165,6 +167,7 @@ async fn export_snapshot(s: &State, passphrase: String, actor: Option<Uuid>) -> 
     })
     .await
     .map_err(|_| internal())??;
+
     sqlx::query("INSERT INTO audit_logs(id,user_id,action) VALUES ($1,$2,'backup.export')")
         .bind(Uuid::new_v4())
         .bind(actor)
@@ -301,6 +304,19 @@ async fn import(
     })
     .await
     .map_err(|_| internal())??;
+    // The previous released schema has no router clients. Its data is otherwise
+    // identical, so upgrade the snapshot by adding the empty new table.
+    if snapshot.schema == 20261103000003 && !snapshot.tables.contains_key("api_clients") {
+        snapshot.tables.insert("api_clients".into(), json!([]));
+        snapshot.schema = 20261230120100;
+    }
+    if snapshot.schema == 20261230120100 && !snapshot.tables.contains_key("dyndns_service_settings")
+    {
+        snapshot
+            .tables
+            .insert("dyndns_service_settings".into(), json!([]));
+        snapshot.schema = 20261230180100;
+    }
     if snapshot.tables.len() != TABLES.len()
         || TABLES
             .iter()
@@ -365,6 +381,9 @@ async fn import(
             .await?;
     }
     sqlx::query("UPDATE dns_records SET active=false")
+        .execute(&mut *tx)
+        .await?;
+    sqlx::query("UPDATE api_clients SET enabled=false")
         .execute(&mut *tx)
         .await?;
     sqlx::query("INSERT INTO audit_logs(id,user_id,action) VALUES ($1,(SELECT id FROM users WHERE id=$2),'backup.restore')")

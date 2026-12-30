@@ -1,6 +1,6 @@
-# DDNSupd contributor rules
+# DNSupd contributor rules
 
-DDNSupd is a self-hosted DNS management platform. Read `docs/architecture.md`,
+DNSupd is a self-hosted DNS management platform. Read `docs/architecture.md`,
 the ADRs, `docs/roadmap.md` and relevant task memory before a major change.
 The product specification is `docs/product-specification.md`.
 

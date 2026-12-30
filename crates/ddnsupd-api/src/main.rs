@@ -120,6 +120,7 @@ async fn main() -> anyhow::Result<()> {
     routes::start_schedule(state.clone())?;
     let web = std::env::var("DDNSUPD_WEB_DIR").unwrap_or("web/build".into());
     let app = Router::new()
+        .merge(routes::compatibility_router())
         .route("/healthz", get(|| async { "ok" }))
         .route("/readyz", get(routes::ready))
         .nest(
@@ -147,11 +148,14 @@ async fn main() -> anyhow::Result<()> {
         ))
         .with_state(state);
     let listener = tokio::net::TcpListener::bind("0.0.0.0:8080").await?;
-    tracing::info!("DDNSupd listening on :8080");
-    axum::serve(listener, app)
-        .with_graceful_shutdown(async {
-            let _ = tokio::signal::ctrl_c().await;
-        })
-        .await?;
+    tracing::info!("DNSupd listening on :8080");
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+    )
+    .with_graceful_shutdown(async {
+        let _ = tokio::signal::ctrl_c().await;
+    })
+    .await?;
     Ok(())
 }

@@ -98,4 +98,4 @@ jobs:
           git archive --format=tar.gz --prefix="ddnsupd-$version/" -o ddnsupd-source.tar.gz HEAD
           sha256sum ddnsupd-source.tar.gz ./*sbom.spdx.json > SHA256SUMS
           gh release create "$GITHUB_REF_NAME" ddnsupd-source.tar.gz ./*sbom.spdx.json SHA256SUMS \
-            --title "DDNSupd $version" --notes-file "docs/releases/$GITHUB_REF_NAME.md" --verify-tag
+            --title "DNSupd $version" --notes-file "docs/releases/$GITHUB_REF_NAME.md" --verify-tag

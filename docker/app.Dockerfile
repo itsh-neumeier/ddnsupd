@@ -6,15 +6,20 @@ COPY web/ ./
 RUN npm run check && npm run lint && npm run build
 
 FROM rust:trixie AS rust
+RUN apt-get update && apt-get install -y --no-install-recommends musl-tools && rm -rf /var/lib/apt/lists/* \
+    && rustup target add x86_64-unknown-linux-musl
+ENV CC_x86_64_unknown_linux_musl=musl-gcc
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
 COPY crates/ ./crates/
 COPY migrations/ ./migrations/
 COPY docs/openapi.json ./docs/openapi.json
 COPY provider-engine/registry.json ./provider-engine/registry.json
-RUN --mount=type=cache,target=/usr/local/cargo/registry --mount=type=cache,target=/src/target cargo build --release --locked -p ddnsupd-api && cp target/release/ddnsupd-api /ddnsupd
+RUN --mount=type=cache,target=/usr/local/cargo/registry --mount=type=cache,target=/src/target cargo build --release --locked --target x86_64-unknown-linux-musl -p ddnsupd-api \
+    && cp target/x86_64-unknown-linux-musl/release/ddnsupd-api /ddnsupd \
+    && ! readelf -l /ddnsupd | grep -q INTERP
 
-FROM gcr.io/distroless/cc-debian13:nonroot@sha256:cb87acc574abe719b6e5c547384defa2f7b1f24af9605d3f618cf852495d8be2
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 WORKDIR /app
 COPY --from=rust /ddnsupd /app/ddnsupd
 COPY --from=web /src/web/build /app/web

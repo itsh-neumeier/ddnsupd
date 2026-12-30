@@ -4,6 +4,7 @@
     dashboard: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
     records: 'M4 4h16v6H4z M4 14h16v6H4z M7 7h.01 M7 17h.01 M11 7h6 M11 17h6',
     providers: 'M8 3v5 M16 3v5 M6 8h12v4a6 6 0 0 1-12 0z M12 18v4',
+    dyndns: 'M4 5h16v6H4z M7 8h.01 M11 8h6 M12 11v4 M5 19h14 M5 16v6 M19 16v6',
     history: 'M3 12a9 9 0 1 0 3-6 M3 3v6h6 M12 7v5l3 2',
     administration:
       'M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8 M4 22v-3a8 8 0 0 1 16 0v3',

@@ -1,8 +1,8 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "DDNSupd API",
-    "version": "0.1.2",
+    "title": "DNSupd API",
+    "version": "0.2.0",
     "description": "Development contract. Cookie mutations require exact configured Origin and per-session X-CSRF-Token. Default list page: 100 records. Provider credentials are never returned. Non-JSON extractor failures can use Axum's plain-text rejection format."
   },
   "servers": [
@@ -11,6 +11,386 @@
     }
   ],
   "paths": {
+    "/dyndns-settings": {
+      "get": {
+        "summary": "Read the public DynDNS2 service origin and configured fallback (administrator)",
+        "operationId": "get_dyndns_settings",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "public_url and effective_url; empty public_url uses the configured application origin"
+          },
+          "403": {
+            "description": "Administrator required"
+          }
+        }
+      },
+      "put": {
+        "summary": "Save or clear the advertised public HTTPS service origin (administrator, Origin and CSRF)",
+        "operationId": "put_dyndns_settings",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "public_url"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "public_url": {
+                    "type": "string",
+                    "maxLength": 2048
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Normalized HTTPS origin and effective_url; no network request or portal-origin change"
+          },
+          "400": {
+            "description": "Invalid origin, credentials, path, query or fragment"
+          },
+          "403": {
+            "description": "Administrator, Origin or CSRF denied"
+          }
+        }
+      }
+    },
+    "/api-clients": {
+      "get": {
+        "summary": "List router logins without saved password digests (administrator)",
+        "operationId": "get_api_clients",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "At most 200 grants, newest first; includes latest result, last IP and expiry"
+          }
+        }
+      },
+      "post": {
+        "summary": "Provision a one-hostname Hetzner DynDNS2 login (administrator, Origin and CSRF)",
+        "operationId": "post_api_clients",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "provider_id",
+                  "zone_remote_id",
+                  "zone_name",
+                  "record_name",
+                  "expires_days"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "provider_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "zone_remote_id": {
+                    "type": "string"
+                  },
+                  "zone_name": {
+                    "type": "string"
+                  },
+                  "record_name": {
+                    "type": "string"
+                  },
+                  "expires_days": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 365
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "id, username and secret; password is returned once only"
+          },
+          "400": {
+            "description": "Invalid exact scope, lifetime or unsupported provider"
+          },
+          "403": {
+            "description": "Administrator, Origin or CSRF denied"
+          }
+        }
+      }
+    },
+    "/api-clients/{id}": {
+      "delete": {
+        "summary": "Permanently remove a router login (administrator, Origin and CSRF)",
+        "operationId": "delete_api_client",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Login removed; DNS record retained; in-flight calls finish before deletion completes"
+          },
+          "403": {
+            "description": "Administrator, Origin or CSRF denied"
+          },
+          "404": {
+            "description": "No such login"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Edit a gateway login name, provider, DNS scope and validity; retain revoked state",
+        "operationId": "patch_api_client",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "provider_id",
+                  "zone_remote_id",
+                  "zone_name",
+                  "record_name",
+                  "expires_days"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "provider_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "zone_remote_id": {
+                    "type": "string"
+                  },
+                  "zone_name": {
+                    "type": "string"
+                  },
+                  "record_name": {
+                    "type": "string"
+                  },
+                  "expires_days": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 365
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated; password and revocation state unchanged; validity starts at save"
+          },
+          "400": {
+            "description": "Invalid exact scope, lifetime or provider"
+          },
+          "403": {
+            "description": "Administrator, Origin or CSRF denied"
+          },
+          "404": {
+            "description": "Unknown login"
+          }
+        }
+      }
+    },
+    "/api-clients/{id}/revoke": {
+      "post": {
+        "summary": "Disable a gateway login",
+        "operationId": "post_api_client_revoke",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Disabled; in-flight writes finish first"
+          },
+          "403": {
+            "description": "Administrator, Origin or CSRF denied"
+          },
+          "404": {
+            "description": "Unknown login"
+          }
+        }
+      }
+    },
+    "/api-clients/{id}/rotate": {
+      "post": {
+        "summary": "Replace the token and reactivate an unexpired login; return its new secret once",
+        "operationId": "post_api_client_rotate",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "id, username and replacement secret shown once; expiry unchanged"
+          },
+          "403": {
+            "description": "Administrator, Origin or CSRF denied"
+          },
+          "409": {
+            "description": "Unknown or expired login"
+          }
+        }
+      }
+    },
+    "/nic/update": {
+      "get": {
+        "summary": "DynDNS2 / UniFi WAN address report",
+        "description": "Dedicated Basic credentials grant one exact hostname at Hetzner. Explicit public myip is required; A and AAAA are selected by address family. Missing records can be created. Browser cookies are ignored and Origin/Fetch Metadata requests rejected. Provider writes are verified before good is returned. Forwarded headers are ignored. Rate limiting uses socket peer (/64 for IPv6), 120 requests per minute per process. Automatic local bindings/jobs block a second writer.",
+        "operationId": "get_nic_update",
+        "servers": [
+          {
+            "url": "/"
+          }
+        ],
+        "security": [
+          {
+            "routerBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hostname",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "myip",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "DynDNS2 token: good IP, nochg IP, nohost or notfqdn",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid address or input: notfqdn"
+          },
+          "401": {
+            "description": "Invalid, expired or revoked login: badauth"
+          },
+          "403": {
+            "description": "Browser request rejected"
+          },
+          "409": {
+            "description": "An active local binding or job controls this name/type: 911"
+          },
+          "429": {
+            "description": "Request limit or provider cooldown: abuse"
+          },
+          "502": {
+            "description": "Provider failure or uncertain result: 911"
+          },
+          "503": {
+            "description": "Busy, suspended account or restore maintenance: 911"
+          }
+        }
+      }
+    },
     "/backup": {
       "post": {
         "summary": "Download an encrypted application snapshot as an administrator",
@@ -1338,13 +1718,14 @@
       "BackupRestore": {"required": true, "content": {"application/json": {"schema": {
         "type": "object", "required": ["archive", "passphrase", "confirm"], "additionalProperties": false,
         "properties": {
-          "archive": {"type": "string", "description": "Hex-encoded DDNSupd archive", "maxLength": 33554432},
+          "archive": {"type": "string", "description": "Hex-encoded DNSupd archive", "maxLength": 33554432},
           "passphrase": {"type": "string", "minLength": 12, "writeOnly": true},
           "confirm": {"const": true}
         }
       }}}}
     },
     "securitySchemes": {
+      "routerBasic": {"type": "http", "scheme": "basic", "description": "Dedicated DNSupd router username and password, never provider credentials"},
       "session": {
         "type": "apiKey",
         "in": "cookie",

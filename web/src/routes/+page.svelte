@@ -6,6 +6,7 @@
   import Icon from '#lib/Icon.svelte';
   import ProviderDiscovery from '#lib/ProviderDiscovery.svelte';
   import BackupRestore from '#lib/BackupRestore.svelte';
+  import DynDnsClients from '#lib/DynDnsClients.svelte';
   import {
     api,
     apiResponse,
@@ -65,6 +66,7 @@
     'dashboard',
     'records',
     'providers',
+    'dyndns',
     'history',
     'administration'
   ] as const;
@@ -443,16 +445,16 @@
 </script>
 
 <svelte:head
-  ><title>DDNSupd · {t(view)}</title><meta
+  ><title>DNSupd · {t(view)}</title><meta
     name="description"
     content="Self-hosted dynamic DNS management"
   /></svelte:head
 >
 
 {#snippet brand()}
-  <a class="brand" href="/" aria-label="DDNSupd"
+  <a class="brand" href="/" aria-label="DNSupd"
     ><span class="brand-mark"><Icon name="globe" size={23} /></span>
-    <div>DDNS<span>upd</span></div></a
+    <div>DNS<span>upd</span></div></a
   >
 {/snippet}
 {#snippet emptyState(
@@ -616,14 +618,14 @@
 {:else}
   <aside class="sidebar">
     <div class="nav-caption">{t('management')}</div>
-    {#each nav as item}{#if item !== 'providers' || can('providers.read')}<a
+    {#each nav as item}{#if (item !== 'providers' || can('providers.read')) && (item !== 'dyndns' || (user.admin && can('tokens.manage')))}<a
           href={`/?view=${item}`}
           class="nav-item"
           aria-current={view === item ? 'page' : undefined}
           ><Icon name={item} />{t(item)}</a
         >{/if}{/each}
     <div class="sidebar-note">
-      <div><span class="status-dot"></span>DDNSupd</div>
+      <div><span class="status-dot"></span>DNSupd</div>
       {t('subtitle')}
     </div>
   </aside>
@@ -641,7 +643,9 @@
                   ? 'providerIntro'
                   : view === 'history'
                     ? 'activityIntro'
-                    : 'selfHosted'
+                    : view === 'dyndns'
+                      ? 'dynDnsPageIntro'
+                      : 'selfHosted'
           )}
         </p>
       </div>
@@ -678,7 +682,7 @@
             <div class="stat-foot">
               {total > 100
                 ? `${Math.min(100, recordItems.length)} ${t('of')} ${total}`
-                : 'DDNSupd'}
+                : 'DNSupd'}
             </div>
           </div>{/each}
       </div>
@@ -889,6 +893,10 @@
         <p class="fineprint">{t('propagation')}</p>{:else}<p>
           {t('noPermission')}
         </p>{/if}
+    {:else if view === 'dyndns'}
+      {#if user.admin && can('tokens.manage')}
+        <DynDnsClients providers={providerItems} />
+      {:else}<p>{t('noPermission')}</p>{/if}
     {:else if view === 'administration'}
       <div class="admin-grid">
         {#if user.admin && can('backup.create')}
@@ -1392,7 +1400,7 @@
   </form>
 </dialog>
 <footer class="footer">
-  <span><strong>DDNSupd</strong> · {t('selfHosted')}</span><span
+  <span><strong>DNSupd</strong> · {t('selfHosted')}</span><span
     >{t('version')} ·
     <a
       href="https://www.gnu.org/licenses/agpl-3.0.html"

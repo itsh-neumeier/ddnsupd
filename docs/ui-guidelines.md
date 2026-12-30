@@ -1,4 +1,4 @@
-# DDNSupd UI guidelines
+# DNSupd UI guidelines
 
 Independent implementation informed by the pinned TalkOps design reference.
 Use Svelte 5 runes, SvelteKit static output, TypeScript and Tailwind. Keep

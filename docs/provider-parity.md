@@ -8,7 +8,7 @@ Statuses: **Unterstützt**, **In Entwicklung**, **Geplant**, **Nicht relevant**,
 
 The JSON file is authoritative. Run `python scripts/render-provider-matrix.py` after a catalog change. See [the feature matrix](feature-parity.md) for bounded implemented behavior.
 
-| ID | Provider | Priority | DDNSupd status | Verification | Notes |
+| ID | Provider | Priority | DNSupd status | Verification | Notes |
 | --- | --- | --- | --- | --- | --- |
 | aliyun | [aliyun](https://github.com/qdm12/ddns-updater/tree/7d6fd785f78317fc8bc53e6b245a1d33e43f3ad2/internal/provider/providers/aliyun) | — | Geplant | not_tested |  |
 | allinkl | [allinkl](https://github.com/qdm12/ddns-updater/tree/7d6fd785f78317fc8bc53e6b245a1d33e43f3ad2/internal/provider/providers/allinkl) | — | Geplant | not_tested |  |

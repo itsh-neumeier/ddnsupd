@@ -1,6 +1,6 @@
 # Installation and first steps
 
-Release 0.1.2 provides Linux/amd64 images on GHCR. Use the base Compose file
+Release 0.2.0 provides Linux/amd64 images on GHCR. Use the base Compose file
 for release images or the development override for source builds.
 Compose 2.24.4+ is required for the test override's explicit list replacement.
 
@@ -126,7 +126,7 @@ bindings are paused until you verify their IP sources and reactivate them.
 Existing sessions and pending jobs are discarded. Damaged files and wrong
 passphrases fail before replacing data.
 
-Archives support up to 16 MiB and currently require the same DDNSupd database
+Archives support up to 16 MiB and currently require the same DNSupd database
 schema version. Configure ports, URL, database and engine access in the
 destination's private runtime configuration. For larger installations, keep
 a PostgreSQL dump and its matching application key as separate recovery material.
@@ -135,5 +135,5 @@ For daily backups add `-f docker-compose.backup.yml` to the Compose command.
 Set `DDNSUPD_BACKUP_HOST_DIR` to a private directory and
 `DDNSUPD_BACKUP_HOST_PASSPHRASE_FILE` to a protected passphrase file.
 Container UID 10001 needs write access to the directory and read access to the
-file. DDNSupd checks hourly for the current UTC day's backup and rotates seven
+file. DNSupd checks hourly for the current UTC day's backup and rotates seven
 files. Copy important archives to separate storage.

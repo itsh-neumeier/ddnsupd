@@ -38,7 +38,7 @@ TalkOps supplies design and organizational principles: static SPA from Rust,
 domain crates, PostgreSQL jobs, immutable migrations, centralized project
 rules, bilingual UI, test-backed verification and a separate release role.
 Telephony, host networking, SIP services and media volumes do not apply.
-DDNSupd uses bridge networks and must be testable on Docker Desktop.
+DNSupd uses bridge networks and must be testable on Docker Desktop.
 
 ddns-updater has 60 provider registry entries (59 excluding its development
 example). Its implementations live in Go `internal` packages and its common
@@ -121,7 +121,8 @@ tests exist. They are not equivalent to fixed, audited provider endpoints.
 
 Versioned JSON API, typed errors with code and request ID, bounded pagination,
 filters, audit for each mutation and generated OpenAPI. Manual updates use
-POST and return a job ID (202). GET never changes DNS. Imported data stays
+POST and return a job ID (202). Portal GET never changes DNS; the dedicated DynDNS2 compatibility endpoint
+uses authenticated GET as its protocol requires (ADR 0009). Imported data stays
 inactive until a user reviews and enables it.
 
 The bounded implementation in [ADR 0008](adr/0008-read-only-discovery-and-staged-import.md)
@@ -150,3 +151,6 @@ mock tests validate development only; an unpublished GHCR image is not an
 installation artifact. Release gates include recovery, browser, security and
 provider tests. A live integration is verified only against a user-authorized
 test zone with its exact adapter version recorded.
+
+The scoped router service is described in [ADR 0009](adr/0009-dyndns2-router-api.md).
+It shares the web port and existing provider reconciliation locks.

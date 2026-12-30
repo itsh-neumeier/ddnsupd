@@ -9,8 +9,8 @@ docker build -f docker/rust-tools.Dockerfile -t ddnsupd-rust-tools:local .
 docker run --rm -v "$PWD:/src" -w /src ddnsupd-rust-tools:local cargo fmt --all --check
 docker run --rm -v "$PWD:/src" -w /src ddnsupd-rust-tools:local cargo clippy --workspace --all-targets --locked -- -D warnings
 docker run --rm -v "$PWD:/src" -w /src ddnsupd-rust-tools:local cargo test --workspace --locked
-docker run --rm -v "$PWD/provider-engine:/src" -w /src golang:1.26-trixie go test -race ./...
-docker run --rm -v "$PWD/provider-engine:/src" -w /src golang:1.26-trixie go vet ./...
+docker run --rm -v "$PWD/provider-engine:/src" -w /src golang:1.26.12-trixie go test -race ./...
+docker run --rm -v "$PWD/provider-engine:/src" -w /src golang:1.26.12-trixie go vet ./...
 docker run --rm -v "$PWD/web:/src" -w /src node:22-trixie npm ci
 docker run --rm -v "$PWD/web:/src" -w /src node:22-trixie npm run check
 docker run --rm -v "$PWD/web:/src" -w /src node:22-trixie npm run lint
@@ -41,3 +41,6 @@ real installation; it creates fixtures and restarts the named QA application.
 CI has no publication permissions. The release preparation workflow builds
 candidate archives only. A protected, explicitly authorized GHCR publication
 step, multiarch verification and SBOM/source bundle are still release work.
+
+The isolated router API checks run with `python -u tests/dyndns.py` after
+`tests/integration.py`. Use `--env-file` and `--project` for another QA stack.

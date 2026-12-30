@@ -1,10 +1,58 @@
 const en = {
+  dynDnsPublicService: 'Public service address',
+  dynDnsPublicUrl: 'Public domain / HTTPS address',
+  dynDnsPublicServiceHint:
+    'Set the address gateways use to reach DNSupd through your reverse proxy. Enter a domain or HTTPS origin, optionally with a port. Leave empty to use the configured application URL. This updates the displayed router instructions; it does not change portal login, DNS records or your reverse proxy.',
+  invalid_service_url:
+    'Enter a domain or HTTPS address without credentials, path, query or fragment.',
+
+  dynDnsEdit: 'Edit login',
+  dynDnsDelete: 'Delete login',
+  dynDnsDeleteHint:
+    'Permanently remove this login. The gateway loses access; the DNS record is retained.',
+  dynDnsRotate: 'Replace token',
+  dynDnsRotateHint:
+    'The current token stops working immediately. A replacement is shown once; update the gateway password. The expiry date stays unchanged.',
+  dynDnsToken: 'API token / gateway password',
+  client_expired:
+    'This login has expired or no longer exists. Edit its validity first.',
+
+  dyndns: 'DynDNS2 API',
+  dynDnsPageIntro: 'Manage router logins and external DNS updates.',
+  dynDnsBuiltinServer: 'Server (UniFi service: dyndns)',
+  dynDnsClients: 'DynDNS2 / UniFi',
+  dynDnsHint:
+    'Let your router report its public IP to DNSupd. Each login can update one exact hostname at Hetzner, including missing A/AAAA records.',
+  dynDnsExpiry: 'Validity from saving, in days (1–365)',
+  dynDnsOwnership:
+    'Disable automatic checks for this hostname first. Router updates and scheduled IP discovery must not overwrite each other.',
+  dynDnsCreate: 'Create router login',
+  dynDnsSecretOnce:
+    'Save these credentials now. The password is shown only once and cannot be retrieved later.',
+  dynDnsUnifi: 'Configure UniFi',
+  dynDnsUnifiHint:
+    'Internet → WAN → Dynamic DNS. Select dyndns, enter the configured full hostname and the router credentials above. Set Server to the reachable DNSupd hostname shown below. Custom service alternatives are listed separately.',
+  dynDnsServer: 'Server (Custom service, single-field configuration)',
+  dynDnsLatest: 'Latest router check',
+  dynDnsProfile:
+    'If you select the built-in dyndns service instead of Custom, enter only the DNSupd hostname in Server; that service supplies /nic/update itself.',
+  dynDnsTls:
+    'Use the publicly reachable HTTPS host of DNSupd with a valid certificate. Forward /nic/update unchanged through your reverse proxy. UniFi IPv6 reporting depends on its model and firmware.',
+  dynDnsValidUntil: 'Valid until',
+  dynDnsRevoke: 'Revoke login',
+  dynDnsRevoked: 'Revoked',
+  dynDnsRevokeHint:
+    'The router will no longer be able to update DNS with this login. The DNS record remains unchanged.',
+  record_managed:
+    'This name is already controlled by automatic checks. Disable them first.',
+  client_limit: 'The maximum number of router logins has been reached.',
+
   backup: 'Backup',
   backupRestore: 'Restore backup',
   backupDownload: 'Download encrypted backup',
   backupDownloaded: 'Backup download started.',
   backupPassphrase: 'Backup passphrase (at least 12 characters)',
-  backupFile: 'DDNSupd backup file',
+  backupFile: 'DNSupd backup file',
   backupFileSize: 'Choose a backup file up to 16 MiB.',
   backupExportHint:
     'Keep the passphrase separately. You will need it to restore your data and provider credentials.',
@@ -18,7 +66,7 @@ const en = {
   backup_invalid:
     'The backup is damaged, invalid or the passphrase is incorrect.',
   backup_incompatible:
-    'The backup requires the same DDNSupd database schema version.',
+    'The backup requires the same DNSupd database schema version.',
   backup_busy: 'A backup operation is in progress. Try again shortly.',
   backup_too_large:
     'The backup exceeds 16 MiB. Use a PostgreSQL backup for this installation.',
@@ -249,12 +297,60 @@ const en = {
     'Account suspended after an authentication/permission failure. Replace its token to resume.'
 };
 const de: Record<keyof typeof en, string> = {
+  dynDnsPublicService: 'Öffentliche Dienstadresse',
+  dynDnsPublicUrl: 'Öffentliche Domain / HTTPS-Adresse',
+  dynDnsPublicServiceHint:
+    'Trage die Adresse ein, unter der Gateways DNSupd über deinen Reverse Proxy erreichen. Erlaubt sind eine Domain oder HTTPS-Adresse, optional mit Port. Leer: konfigurierte Anwendungsadresse verwenden. Dies passt die angezeigten Router-Einstellungen an; Portal-Anmeldung, DNS-Records und Reverse Proxy bleiben unverändert.',
+  invalid_service_url:
+    'Gib eine Domain oder HTTPS-Adresse ohne Zugangsdaten, Pfad, Query oder Fragment ein.',
+
+  dynDnsEdit: 'Zugang bearbeiten',
+  dynDnsDelete: 'Zugang löschen',
+  dynDnsDeleteHint:
+    'Diesen Zugang dauerhaft entfernen. Das Gateway verliert seinen Zugriff; der DNS-Record bleibt bestehen.',
+  dynDnsRotate: 'Token ersetzen',
+  dynDnsRotateHint:
+    'Der bisherige Token wird sofort ungültig. Der neue Token wird einmalig angezeigt; aktualisiere das Gateway-Passwort. Das Ablaufdatum bleibt unverändert.',
+  dynDnsToken: 'API-Token / Gateway-Passwort',
+  client_expired:
+    'Dieser Zugang ist abgelaufen oder nicht mehr vorhanden. Bearbeite zuerst seine Gültigkeit.',
+
+  dyndns: 'DynDNS2 API',
+  dynDnsPageIntro: 'Router-Zugänge und externe DNS-Aktualisierungen verwalten.',
+  dynDnsBuiltinServer: 'Server (UniFi-Dienst: dyndns)',
+  dynDnsClients: 'DynDNS2 / UniFi',
+  dynDnsHint:
+    'Dein Router meldet seine öffentliche IP an DNSupd. Jeder Zugang darf genau einen Hostnamen bei Hetzner aktualisieren und fehlende A-/AAAA-Records anlegen.',
+  dynDnsExpiry: 'Gültigkeit ab Speichern, in Tagen (1–365)',
+  dynDnsOwnership:
+    'Deaktiviere zuerst die automatischen Prüfungen für diesen Hostnamen. Router-Meldungen und geplante IP-Ermittlung dürfen sich nicht gegenseitig überschreiben.',
+  dynDnsCreate: 'Router-Zugang anlegen',
+  dynDnsSecretOnce:
+    'Speichere diese Zugangsdaten jetzt. Das Passwort wird nur einmal angezeigt und kann später nicht abgerufen werden.',
+  dynDnsUnifi: 'UniFi konfigurieren',
+  dynDnsUnifiHint:
+    'Internet → WAN → Dynamic DNS. dyndns auswählen, den konfigurierten vollständigen Hostnamen und die Router-Zugangsdaten von oben eintragen. Bei Server den erreichbaren DNSupd-Hostnamen von unten verwenden. Alternativen für den Dienst Custom stehen separat darunter.',
+  dynDnsServer: 'Server (Dienst Custom, ein Server-Feld)',
+  dynDnsLatest: 'Letzte Router-Prüfung',
+  dynDnsProfile:
+    'Wenn du statt Custom den eingebauten Dienst dyndns auswählst, trage bei Server nur den DNSupd-Hostnamen ein; dieser Dienst ergänzt /nic/update selbst.',
+  dynDnsTls:
+    'Verwende den öffentlich erreichbaren HTTPS-Host von DNSupd mit gültigem Zertifikat. Leite /nic/update unverändert durch deinen Reverse Proxy. Ob UniFi IPv6 meldet, hängt von Modell und Firmware ab.',
+  dynDnsValidUntil: 'Gültig bis',
+  dynDnsRevoke: 'Zugang widerrufen',
+  dynDnsRevoked: 'Widerrufen',
+  dynDnsRevokeHint:
+    'Der Router kann mit diesem Zugang keine DNS-Updates mehr ausführen. Der DNS-Record bleibt bestehen.',
+  record_managed:
+    'Dieser Name wird bereits automatisch geprüft. Deaktiviere zuerst diese Prüfungen.',
+  client_limit: 'Die maximale Anzahl an Router-Zugängen ist erreicht.',
+
   backup: 'Datensicherung',
   backupRestore: 'Backup wiederherstellen',
   backupDownload: 'Verschlüsseltes Backup herunterladen',
   backupDownloaded: 'Backup-Download gestartet.',
   backupPassphrase: 'Backup-Passphrase (mindestens 12 Zeichen)',
-  backupFile: 'DDNSupd-Backupdatei',
+  backupFile: 'DNSupd-Backupdatei',
   backupFileSize: 'Wähle eine Backupdatei mit maximal 16 MiB.',
   backupExportHint:
     'Bewahre die Passphrase getrennt auf. Du brauchst sie, um Daten und Provider-Zugangsdaten wiederherzustellen.',
@@ -269,7 +365,7 @@ const de: Record<keyof typeof en, string> = {
   backup_invalid:
     'Das Backup ist beschädigt oder ungültig, oder die Passphrase stimmt nicht.',
   backup_incompatible:
-    'Das Backup benötigt dieselbe DDNSupd-Datenbankschemaversion.',
+    'Das Backup benötigt dieselbe DNSupd-Datenbankschemaversion.',
   backup_busy: 'Eine Backup-Aktion läuft bereits. Versuche es gleich erneut.',
   backup_too_large:
     'Das Backup überschreitet 16 MiB. Verwende ein PostgreSQL-Backup für diese Instanz.',
@@ -395,7 +491,7 @@ const de: Record<keyof typeof en, string> = {
   addAaaaRecord: 'AAAA-Record hinzufügen',
   createMissing: 'Fehlenden DNS-Record anlegen',
   createMissingHint:
-    'DDNSupd verwendet beim Ausführen die konfigurierte öffentliche IP. Ein vorhandener Record desselben Typs bleibt unverändert.',
+    'DNSupd verwendet beim Ausführen die konfigurierte öffentliche IP. Ein vorhandener Record desselben Typs bleibt unverändert.',
   createMissingConfirm: 'Bei Hetzner anlegen',
   createMissingQueued:
     'Anlage eingereiht. Wartezeiten gelten weiterhin. Das Ergebnis steht unter Aktivität.',

@@ -121,7 +121,7 @@ func call(ctx context.Context, client *http.Client, in Request, method, path str
 	}
 	req.Header.Set("Authorization", "Bearer "+in.Token)
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", "DDNSupd/0.1.0")
+	req.Header.Set("User-Agent", "DNSupd/0.2.0")
 	resp, err := client.Do(req)
 	if err != nil {
 		if method != "GET" {

@@ -37,7 +37,7 @@ keyboard focus and reduced-motion handling. These will be implemented for DDNS.
 
 ## ddns-updater observations
 
-| Area | Source and behavior | DDNSupd implication |
+| Area | Source and behavior | DNSupd implication |
 | --- | --- | --- |
 | Providers | `internal/provider/provider.go`: factory switch and interface with Update and HTML | Adapt provider code behind a new management-independent interface |
 | Inventory | 60 directories/constants/factory entries; example is a scaffold | Track all 60 explicitly; 59 are production candidates |
@@ -54,13 +54,13 @@ keyboard focus and reduced-motion handling. These will be implemented for DDNS.
 | Cloudflare | provider.go reads origin content, identifies matching record and updates/creates | Use explicit record binding; preserve unrelated metadata and reject ambiguous records |
 | Persistence | JSON records have domain/owner/ips; host compatibility; IP events ordered by time | Import legacy history as provenance, never as a new successful write |
 | Health | health/check.go accepts prior IPs within TTL and skips proxy DNS comparison | Separate process readiness from record correctness and propagation |
-| HTTP API | server/handler.go has GET /, GET /update and static resources under ROOT_URL | Not a CRUD management API; never expose mutating GET in DDNSupd |
+| HTTP API | server/handler.go has GET /, GET /update and static resources under ROOT_URL | Not a CRUD management API; never expose mutating GET in DNSupd |
 | Notifications | Shoutrrr client receives success and abuse messages | Add rule scope, deduplication, outbox and escalation |
 | Containers | Scratch, UID/GID 1000, healthcheck command, many architecture targets | Reuse minimal/unprivileged concept; own runtime and support tests |
 | Backup | README describes optional periodic data-directory backup | PostgreSQL + application key require a new recovery design |
 
 All relevant upstream features are tracked in [feature-parity.md](feature-parity.md).
-Upstream source or upstream tests do not certify DDNSupd support.
+Upstream source or upstream tests do not certify DNSupd support.
 
 ## Current provider service availability
 
@@ -76,7 +76,7 @@ This external fact is separate from the frozen upstream feature inventory.
 
 ## License and maintenance
 
-The user selected AGPL-3.0-only for DDNSupd. MIT provider adaptations retain
+The user selected AGPL-3.0-only for DNSupd. MIT provider adaptations retain
 the upstream copyright and permission notice, exact origin and modification
 description. TalkOps concepts are implemented independently; any later direct
 code reuse needs explicit file provenance and retained notices. AGPL network

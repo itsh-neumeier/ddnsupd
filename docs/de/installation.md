@@ -1,6 +1,6 @@
 # Installation und erste Schritte
 
-Release 0.1.2 bietet Linux/amd64-Images auf GHCR. Die Basis-Compose-Datei nutzt
+Release 0.2.0 bietet Linux/amd64-Images auf GHCR. Die Basis-Compose-Datei nutzt
 diese Images. Für Portainer gibt es eine [eigene Anleitung](portainer.md).
 Der Entwicklungs-Override baut aus Quellen. Für Tests ist Compose 2.24.4+ nötig.
 
@@ -31,7 +31,7 @@ den Anwendungsschlüssel bei einer bestehenden Datenbank: Ohne den passenden
 
 Setze `DDNSUPD_EXTERNAL_URL=https://dns.deine-domain.example`. Leite diese
 Origin in Zoraxy auf Port 8080 weiter und erhalte Host- und Origin-Header.
-Bei einer HTTPS-Basisadresse verwendet DDNSupd sichere Session-Cookies.
+Bei einer HTTPS-Basisadresse verwendet DNSupd sichere Session-Cookies.
 Ein Proxy auf dem gleichen Host kann den Loopback-Port verwenden. Bei einem
 anderen Proxyhost sind Bind-Adresse und Firewall gezielt anzupassen.
 Veröffentliche den Backendport nicht direkt im Internet.
@@ -135,7 +135,7 @@ erst nach Prüfung der IP-Quellen. Alte Sitzungen und ausstehende Aufträge werd
 verworfen. Ein beschädigtes Archiv oder eine falsche Passphrase bricht ab.
 
 Das Archiv unterstützt bis zu 16 MiB und benötigt derzeit dieselbe
-DDNSupd-Datenbankschemaversion. Richte Ports, URL, Datenbank- und Engine-Zugang
+DNSupd-Datenbankschemaversion. Richte Ports, URL, Datenbank- und Engine-Zugang
 auf der Zielinstanz über deren eigene private Laufzeitkonfiguration ein. Für
 größere Installationen sichere einen PostgreSQL-Dump und den dazugehörigen
 Anwendungsschlüssel getrennt.
@@ -144,6 +144,6 @@ Für tägliche Sicherungen ergänze dein Compose-Kommando um
 `-f docker-compose.backup.yml`. Setze `DDNSUPD_BACKUP_HOST_DIR` auf ein
 privates Verzeichnis und `DDNSUPD_BACKUP_HOST_PASSPHRASE_FILE` auf eine
 geschützte Datei mit der Passphrase. Im Container muss UID 10001 das Verzeichnis
-beschreiben und die Datei lesen können. DDNSupd prüft stündlich, ob für den
+beschreiben und die Datei lesen können. DNSupd prüft stündlich, ob für den
 aktuellen UTC-Tag bereits ein Backup vorliegt, und verwendet sieben rotierende
 Dateien. Kopiere wichtige Archive auf ein getrenntes Speichermedium.

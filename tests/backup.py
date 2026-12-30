@@ -58,6 +58,8 @@ fixture = json.loads(Path(args.source_env).with_name("qa-credentials.json").read
 source.login(fixture)
 assert target.request("/setup") == (200, {"needs_setup": True})
 
+source.sql("INSERT INTO dyndns_service_settings(singleton,public_url) VALUES(true,'https://recovery.example.org:8443') ON CONFLICT(singleton) DO UPDATE SET public_url=excluded.public_url")
+
 # Exercise the route-specific upload limit, beyond the regular 64 KiB API limit.
 source.sql("INSERT INTO audit_logs(id,action) SELECT gen_random_uuid(),'backup.fixture.'||i FROM generate_series(1,1000) i")
 passphrase = secrets.token_urlsafe(24)
@@ -76,17 +78,19 @@ print("PASS setup authorization, confirmation, wrong passphrase and damaged arch
 assert target.request("/setup/restore", payload, headers=setup_headers)[0] == 200
 assert target.request("/setup/restore", payload, headers=setup_headers)[0] == 409
 assert target.request("/setup") == (200, {"needs_setup": False})
-for table in ("users", "roles", "providers", "dns_zones", "dns_records", "provider_permissions", "record_permissions"):
+for table in ("users", "roles", "providers", "dns_zones", "dns_records", "provider_permissions", "record_permissions", "api_clients", "dyndns_service_settings"):
     assert source.sql(f"SELECT count(*) FROM {table}") == target.sql(f"SELECT count(*) FROM {table}"), table
 assert target.sql("SELECT count(*) FROM audit_logs WHERE action LIKE 'backup.fixture.%'") == "1000"
 assert int(target.sql("SELECT count(*) FROM update_history")) > 0
 assert target.sql("SELECT count(*) FROM dns_records WHERE active") == "0"
+assert target.sql("SELECT count(*) FROM api_clients WHERE enabled") == "0"
 for table in ("user_sessions", "update_jobs", "import_previews"):
     assert target.sql(f"SELECT count(*) FROM {table}") == "0", table
 assert source.sql("SELECT md5(ciphertext::text) FROM provider_credentials ORDER BY provider_id LIMIT 1") != target.sql(
     "SELECT md5(ciphertext::text) FROM provider_credentials ORDER BY provider_id LIMIT 1"
 )
 target.login(fixture)
+assert target.request("/dyndns-settings")[1]["public_url"] == "https://recovery.example.org:8443"
 provider = next(row for row in target.request("/providers")[1]["items"] if row["name"] == "Isolated provider")
 assert target.request(f"/providers/{provider['id']}/discover", {"operation": "zones"})[0] == 200
 print("PASS fresh restore with a different key, login, paused records, history and provider decryption")

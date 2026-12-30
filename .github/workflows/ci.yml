@@ -18,8 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker run --rm -v "$PWD/provider-engine:/src" -w /src golang:1.26-trixie go test -race ./...
-      - run: docker run --rm -v "$PWD/provider-engine:/src" -w /src golang:1.26-trixie go vet ./...
+      - run: docker run --rm -v "$PWD/provider-engine:/src" -w /src golang:1.26.12-trixie go test -race ./...
+      - run: docker run --rm -v "$PWD/provider-engine:/src" -w /src golang:1.26.12-trixie go vet ./...
       - run: docker build -f docker/engine.Dockerfile -t ddnsupd-worker:ci .
   integration-and-browser:
     runs-on: ubuntu-latest
@@ -32,6 +32,7 @@ jobs:
       - run: python -u tests/integration.py
       - run: python tests/smoke.py
       - run: python -u tests/management.py
+      - run: python -u tests/dyndns.py
       - run: python scripts/init-env.py --output .local/qa-restore.env --port 18083
       - run: docker compose --env-file .local/qa-restore.env -p ddnsupd-qa-restore -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose.test.yml up -d --wait
       - run: python -u tests/backup.py

@@ -56,7 +56,7 @@ Upstream evidence is frozen in [reference analysis](reference-analysis.md) and [
 | F48 | Brute-force protection / cookie CSRF | Unterstützt | Persistent username/global attempt bounds; exact Origin and per-session token | [tests/integration.py](../tests/integration.py) |
 | F49 | Built-in roles / custom role creation / grants | Unterstützt | Operation and resource scope independently enforced | [tests/integration.py](../tests/integration.py) |
 | F50 | User and role lifecycle administration | In Entwicklung | Create/list and grants exist; edit/disable/delete and full role lifecycle pending | Pending |
-| F51 | API tokens / scopes / rotation | Geplant | Cookie sessions exist; do not imply API-token support | Pending |
+| F51 | API tokens / scopes / rotation | In Entwicklung | Dedicated expiring, revocable DynDNS2 router logins grant one exact Hetzner hostname; general API bearer tokens remain planned | [tests/dyndns.py](../tests/dyndns.py), [provider-engine/proxy_test.go](../provider-engine/proxy_test.go) |
 | F52 | OIDC / LDAP/AD | Geplant | Optional identity extensions after local authentication hardening | Pending |
 | F53 | Encrypted credential storage and replacement | Unterstützt | Provider-bound AEAD, fresh nonce, write-only reads, replacement clears suspension | [crates/ddnsupd-core/src/lib.rs](../crates/ddnsupd-core/src/lib.rs), [tests/integration.py](../tests/integration.py) |
 | F54 | Master-key rotation | Geplant | Version field exists; rotation procedure and recovery test pending | Pending |

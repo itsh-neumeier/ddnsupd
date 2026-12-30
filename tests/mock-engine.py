@@ -39,6 +39,18 @@ class Handler(BaseHTTPRequestHandler):
                     else:
                         result["records"] = records[6:]
             self.send_response(status); self.send_header("Content-Type","application/json"); self.end_headers(); self.wfile.write(json.dumps(result).encode()); return
+        if self.path == "/v1/proxy":
+            key = data["zone_id"] + ":" + data["name"] + ":" + data["record_type"]
+            counts[key] = counts.get(key, 0) + 1
+            before = values.get(key, "")
+            if data["token"].startswith("invalid-"):
+                result = {"code": "auth"}; status = 422
+            else:
+                import ipaddress
+                changed = not before or ipaddress.ip_address(before) != ipaddress.ip_address(data["value"])
+                values[key] = data["value"]
+                result = {"changed": changed, "verified": True}; status = 200
+            self.send_response(status); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(result).encode()); return
         key = data["zone_id"] + ":" + data["name"] + ":" + data["record_type"]
         counts[key] = counts.get(key, 0) + 1
         if data["token"].startswith("invalid-"):
